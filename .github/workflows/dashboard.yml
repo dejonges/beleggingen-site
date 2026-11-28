@@ -37,13 +37,15 @@ jobs:
           path: data-repo
 
       - name: Bouw de pagina's (onversleuteld, buiten de site-map)
-        run: python3 data-repo/scripts/build_static.py "$RUNNER_TEMP/plain"
+        run: |
+          pip install --quiet markdown
+          python3 data-repo/scripts/build_static.py "$RUNNER_TEMP/plain"
 
       - name: Versleutel met wachtwoord
         env:
           STATICRYPT_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
         run: |
-          npx --yes staticrypt@3.5.4 "$RUNNER_TEMP/plain/index.html" "$RUNNER_TEMP/plain/simulatie.html" \
+          npx --yes staticrypt@3.5.4 "$RUNNER_TEMP"/plain/*.html \
             -d site --short --remember 30 \
             --salt "$(cat staticrypt-salt.txt)" \
             --template-title "Mijn beleggingen" \
@@ -55,7 +57,7 @@ jobs:
             --template-color-primary "#0e6e79" --template-color-secondary "#f5f7f8" > /dev/null
           rm -rf "$RUNNER_TEMP/plain" data-repo
           test -f site/index.html && test -f site/simulatie.html
-          if grep -qE "window\.DATA|IE00B4L5Y983|gemAankoop" site/*.html; then echo "::error::Pagina lijkt niet versleuteld"; exit 1; fi
+          if grep -qE "window\.DATA|IE00B4L5Y983|gemAankoop|Noodbuffer" site/*.html; then echo "::error::Pagina lijkt niet versleuteld"; exit 1; fi
           touch site/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3
