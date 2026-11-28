@@ -39,7 +39,7 @@ jobs:
       - name: Bouw de pagina's (onversleuteld, buiten de site-map)
         run: |
           pip install --quiet markdown
-          python3 data-repo/scripts/build_static.py "$RUNNER_TEMP/plain"
+          python3 data-repo/scripts/build_static.py "$RUNNER_TEMP/plain" --historiek
 
       - name: Versleutel met wachtwoord
         env:
